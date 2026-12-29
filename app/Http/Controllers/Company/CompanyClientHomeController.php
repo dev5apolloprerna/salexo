@@ -15,6 +15,7 @@ use App\Models\LeadMaster;
 use App\Models\LeadPipeline;
 use App\Models\Role;
 use App\Support\SubscriptionAlert;
+use App\Support\TaskSummary;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -351,6 +352,22 @@ class CompanyClientHomeController extends Controller
         // -------------------------------
         $subscriptionWarning = SubscriptionAlert::warningFor($emp_id);
 
+        // Value of the deals counted on the Deal Done card.
+        $dealValue = DealDone::where('iCustomerId', $emp_id)
+            ->where('status', $lead_pipeline->pipeline_id)
+            ->where('isDelete', 0)
+            ->when($filterEmpId, fn ($query) => $query->where('employee_id', $filterEmpId))
+            ->when($fromDate, fn ($query) => $query->whereDate('created_at', '>=', $fromDate))
+            ->when($toDate, fn ($query) => $query->whereDate('created_at', '<=', $toDate))
+            ->sum('amount');
+
+        // Task counts follow the same employee and date filters as the leads.
+        $taskSummary = TaskSummary::for($employee, [
+            'emp_id' => $filterEmpId,
+            'from_date' => $fromDate,
+            'to_date' => $toDate,
+        ]);
+
         // -------------------------------
         // RETURN VIEW
         // -------------------------------
@@ -370,7 +387,9 @@ class CompanyClientHomeController extends Controller
         'filterEmpId',
         'fromDate',
         'toDate',
-        'subscriptionWarning'
+        'subscriptionWarning',
+        'taskSummary',
+        'dealValue'
     ));
 
 

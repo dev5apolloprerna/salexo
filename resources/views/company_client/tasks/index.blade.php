@@ -1,107 +1,82 @@
 @extends('layouts.client')
+
 @section('title', 'Task Management')
+
 @section('content')
+<link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}?v=4">
+
+@php
+    $otherFilters = array_filter(\Illuminate\Support\Arr::except($filters, 'view'), fn ($value) => filled($value));
+@endphp
+
 <div class="main-content">
     <div class="page-content">
-        <div class="container-fluid">
+        <div class="container-fluid sxd">
             @include('common.alert')
-                        @if ($isCompanyAdmin)
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Add Task</h5>
-                    <form method="POST" action="{{ route('tasks.store') }}" class="row g-3">
-                        @csrf
-                        <div class="col-md-4">
-                            <label class="form-label">Task</label>
-                            <input type="text" name="title" class="form-control" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Assign Employee</label>
-                            <select name="assigned_employee_id" class="form-control" required>
-                                <option value="">Select Employee</option>
-                                @foreach($employees as $employee)
-                                    <option value="{{ $employee->emp_id }}">{{ $employee->emp_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Description</label>
-                            <input type="text" name="description" class="form-control">
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">Due Date</label>
-                            <input type="date" name="due_date" class="form-control">
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">Status</label>
-                            <select name="status" class="form-control" required>
-                                <option value="pending">Pending</option>
-                                <option value="completed">Completed</option>
-                            </select>
-                        </div>
-                        <div class="col-md-12 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">Add</button>
-                        </div>
-                    </form>
-                </div>
+
+            <div class="sxd-top">
+                <h1>{{ $isCompanyAdmin ? 'Task management' : 'My tasks' }}</h1>
+                @if ($isCompanyAdmin)
+                    <button type="button" class="btn sxd-btn" data-bs-toggle="modal" data-bs-target="#assignTaskModal">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Assign task
+                    </button>
+                @endif
             </div>
+
+            @if ($isCompanyAdmin)
+                <form action="{{ route('task.management') }}" method="GET" class="sxd-filters">
+                    <input type="hidden" name="view" value="{{ $view }}">
+                    <div>
+                        <label for="tasks_emp_id">Employee</label>
+                        <select name="emp_id" id="tasks_emp_id" class="form-select" onchange="this.form.submit()">
+                            <option value="">All employees</option>
+                            @foreach ($employees as $employee)
+                                <option value="{{ $employee->emp_id }}" {{ (string) ($filters['emp_id'] ?? '') === (string) $employee->emp_id ? 'selected' : '' }}>{{ $employee->emp_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tasks_from_date">Created from</label>
+                        <input type="date" name="from_date" id="tasks_from_date" class="form-control" value="{{ $filters['from_date'] ?? '' }}">
+                    </div>
+                    <div>
+                        <label for="tasks_to_date">Created to</label>
+                        <input type="date" name="to_date" id="tasks_to_date" class="form-control" value="{{ $filters['to_date'] ?? '' }}">
+                    </div>
+                    <div class="sxd-filter-actions">
+                        <button type="submit" class="btn sxd-btn-line">Search</button>
+                        @if ($otherFilters)
+                            <a href="{{ route('task.management', ['view' => $view]) }}" class="btn btn-link">Reset</a>
+                        @endif
+                    </div>
+                </form>
             @endif
 
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5>Pending Tasks</h5>
-                            @forelse($tasks->where('status', 'pending') as $task)
-                                <div class="border rounded p-2 mb-2">
-                                    <strong>{{ $task->title }}</strong><br>
-                                    <small>Assigned: {{ $task->assignedEmployee->emp_name ?? 'Unassigned' }}</small><br>
-                                    <small>Due: {{ $task->due_date ?? '-' }}</small><br>
-                                    <small>Created by: {{ $task->createdBy->emp_name ?? '-' }}</small><br>
-                                    @if ($task->description)
-                                        <small>Description: {{ $task->description }}</small>
-                                    @endif
-                                    <div class="mt-2 d-flex gap-2">
-                                        <form method="POST" action="{{ route('tasks.toggle', $task->id) }}">@csrf @method('PATCH')<button class="btn btn-success btn-sm">Mark Completed</button></form>
-                                    @if ($isCompanyAdmin)
-                                        <form method="POST" action="{{ route('tasks.delete', $task->id) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-sm">Delete</button></form>
-                                    @endif
-                                    </div>
-                                </div>
-                            @empty
-                                <p>No pending tasks.</p>
-                            @endforelse
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5>Completed Tasks</h5>
-                            @forelse($tasks->where('status', 'completed') as $task)
-                                <div class="border rounded p-2 mb-2">
-                                    <strong>{{ $task->title }}</strong><br>
-                                    <small>Assigned: {{ $task->assignedEmployee->emp_name ?? 'Unassigned' }}</small><br>
-                                    <small>Due: {{ $task->due_date ?? '-' }}</small><br>
-                                    <small>Created by: {{ $task->createdBy->emp_name ?? '-' }}</small><br>
-                                    @if ($task->description)
-                                        <small>Description: {{ $task->description }}</small>
-                                    @endif
-                                    @if ($isCompanyAdmin)
-                                    <div class="mt-2 d-flex gap-2">
-                                        <form method="POST" action="{{ route('tasks.toggle', $task->id) }}">@csrf @method('PATCH')<button class="btn btn-warning btn-sm">Mark Pending</button></form>
-                                        <form method="POST" action="{{ route('tasks.delete', $task->id) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-sm">Delete</button></form>
-                                    </div>
-                                @endif
-                                </div>
-                            @empty
-                                <p>No completed tasks.</p>
-                            @endforelse
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <section class="sxd-panel">
+                <nav class="sxd-tabs" aria-label="Task status">
+                    @foreach (\App\Models\Task::VIEWS as $key => $label)
+                        <a href="{{ route('task.management', ['view' => $key] + $otherFilters) }}" @if ($view === $key) aria-current="page" @endif>
+                            {{ $label }} <span>{{ $counts[$key] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+
+                @forelse ($tasks as $task)
+                    @include('common.dashboard.task_row', ['task' => $task, 'isAdmin' => $isCompanyAdmin, 'showDetails' => true])
+                @empty
+                    <div class="sxd-empty"><p>No tasks here.</p></div>
+                @endforelse
+
+                @if ($tasks->hasPages())
+                    <div class="mt-3">{{ $tasks->links() }}</div>
+                @endif
+            </section>
         </div>
     </div>
+    @include('common.dashboard.footer')
 </div>
+
+@if ($isCompanyAdmin)
+    @include('common.dashboard.assign_task_modal', ['assignees' => $employees, 'assignTo' => $filters['emp_id'] ?? null])
+@endif
 @endsection

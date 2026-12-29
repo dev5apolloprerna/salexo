@@ -154,12 +154,13 @@ Route::prefix('admin')->name('state.')->middleware('auth')->group(function () {
     Route::delete('state/delete', [StateController::class, 'delete'])->name('delete');
 });
 
-Route::resource('admin/company-client', CompanyClientController::class);
+Route::resource('admin/company-client', CompanyClientController::class)->middleware('auth');
 
 Route::prefix('admin')->name('company-client.')->middleware('auth')->group(function () {
     Route::delete('/{company_client?}', [CompanyClientController::class, 'destroy'])->name('destroy');
     Route::get('/changepassword/{id}', [CompanyClientController::class, 'changepassword'])->name('changepassword');
     Route::post('/updatepassword/{id?}', [CompanyClientController::class, 'updatepassword'])->name('updatepassword');
+    Route::get('/company-client/{id}/employees', [CompanyClientController::class, 'employees'])->name('employees');
     Route::post('/company-client/change-status/{id}', [CompanyClientController::class, 'changeStatus'])
         ->name('change-status');
 

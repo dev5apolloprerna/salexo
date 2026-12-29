@@ -61,8 +61,8 @@
         background-color: rgba(255, 255, 255, 0.1);
     }
 
-    .app-menu .nav-link.active {
-        background-color: rgba(0, 0, 0, 0.2);
+    .app-menu .navbar-nav .nav-link.active {
+        background: linear-gradient(90deg, #2f6fe0, #2a62b8);
         color: #fff;
     }
 

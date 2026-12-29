@@ -2,38 +2,46 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Employee;
 use App\Models\Task;
+use App\Support\TaskSummary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class TaskManagementController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::guard('web_employees')->user();
 
-        $isCompanyAdmin = (int) $user->role_id === 2;
+        $filters = $request->validate([
+            'view' => ['nullable', Rule::in(array_keys(Task::VIEWS))],
+            'emp_id' => ['nullable', 'integer'],
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date'],
+        ]);
 
-        $employees = collect();
-        if ($isCompanyAdmin) {
-            $employees = Employee::where('company_id', $user->company_id)
-                ->where('isDelete', 0)
-                ->orderBy('emp_name')
-                ->get(['emp_id', 'emp_name']);
-        }
+        $view = $filters['view'] ?? 'open';
+        $isCompanyAdmin = Task::isManagedBy($user);
+        $employees = $isCompanyAdmin ? TaskSummary::assignees($user) : collect();
 
-        $tasksQuery = Task::with(['assignedEmployee', 'createdBy'])
-            ->where('company_id', $user->company_id);
+        $tasksQuery = Task::visibleTo($user)->matching($filters);
+        $counts = TaskSummary::counts($tasksQuery);
 
-        if (!$isCompanyAdmin) {
-            $tasksQuery->where('assigned_employee_id', $user->emp_id);
-        }
+        $tasks = $tasksQuery
+            ->with(['assignedEmployee:emp_id,emp_name', 'createdBy:emp_id,emp_name'])
+            ->view($view)
+            ->when(
+                in_array($view, ['completed', 'all'], true),
+                fn ($query) => $query->latest('updated_at')->latest('id'),
+                fn ($query) => $query->orderByRaw('due_date IS NULL, due_date ASC')->orderBy('id')
+            )
+            ->paginate(20)
+            ->withQueryString();
 
-        $tasks = $tasksQuery->latest()->get();
-
-        return view('company_client.tasks.index', compact('employees', 'tasks', 'isCompanyAdmin'));
+        return view('company_client.tasks.index', compact(
+            'employees', 'tasks', 'isCompanyAdmin', 'counts', 'view', 'filters'
+        ));
     }
 
     public function store(Request $request)
@@ -60,7 +68,7 @@ class TaskManagementController extends Controller
 
         Task::create($data);
 
-        return redirect()->route('task.management')->with('success', 'Task created successfully.');
+        return redirect()->back(302, [], route('task.management'))->with('success', 'Task assigned.');
     }
 
     public function updateStatus(Task $task)
@@ -84,7 +92,7 @@ class TaskManagementController extends Controller
             : 'completed';
         $task->save();
 
-        return redirect()->route('task.management')->with('success', 'Task status updated.');
+        return redirect()->back(302, [], route('task.management'))->with('success', 'Task status updated.');
     }
 
     public function destroy(Task $task)
@@ -97,6 +105,6 @@ class TaskManagementController extends Controller
 
         $task->delete();
 
-        return redirect()->route('task.management')->with('success', 'Task deleted successfully.');
+        return redirect()->back(302, [], route('task.management'))->with('success', 'Task deleted successfully.');
     }
 }
