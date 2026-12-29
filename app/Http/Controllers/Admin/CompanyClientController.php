@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use App\Helpers\WhatsAppHelper;
+use App\Support\CompanyLeadSummary;
 
 
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ class CompanyClientController extends Controller
             if ($search) {
                 $query->where('company_name', 'like', '%' . $search . '%');
             }
-            $clients = $query->with(['employee', 'state', 'plan'])->orderBy('company_id', 'desc')->paginate(config('app.per_page'));
+            $clients = $query->with(['employee', 'state', 'plan'])->orderBy('company_id', 'desc')->paginate(config('app.per_page'))->withQueryString();
 
             $companyIds = $clients->getCollection()->pluck('company_id');
 
@@ -69,14 +70,30 @@ class CompanyClientController extends Controller
                 
             
             // Assign total leads to each client
+            $leadSummary = CompanyLeadSummary::forCompanies($companyIds);
+
             foreach ($clients as $client) {
                 $client->active_leads = (int) $activeLeadCounts->get($client->company_id, 0);
+
+                $summary = $leadSummary->get($client->company_id);
+                $client->total_leads = (int) ($summary->total_leads ?? 0);
+                $client->last_lead_date = $summary->last_lead_at ?? null;
+                $client->last_lead_entry_at = $client->last_lead_date;
             }
 
             return view('admin.company_client.index', compact('clients', 'search'));
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'An error occurred: ' . $e->getMessage());
         }
+    }
+
+    /** Employee list shown in the popup when a company name is clicked. */
+    public function employees($id)
+    {
+        $company = CompanyClient::findOrFail($id);
+
+        return view('admin.company_client.employees', ['company' => $company]
+            + CompanyLeadSummary::forEmployees((int) $company->company_id));
     }
 
     public function create()

@@ -10,7 +10,7 @@
 
     <!-- App favicon -->
 
-    <link rel="shortcut icon" href="{{ asset('assets/images/favicon.png')}}">
+    @include('common.favicon')
 
 
 

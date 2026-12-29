@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Company Client List')
 @section('content')
+<link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}?v=6">
 
     <?php $profileId = Request::segment(3); ?>
 
@@ -80,7 +81,11 @@
                                                         <tr>
                                                             <td>{{ $i + $clients->perPage() * ($clients->currentPage() - 1) }}
                                                             </td>
-                                                            <td>{{ $client->company_name }}</td>
+                                                            <td>
+                                                                <a href="#" data-bs-toggle="modal" data-bs-target="#companyEmployeesModal"
+                                                                    data-url="{{ route('company-client.employees', $client->company_id) }}"
+                                                                    data-company="{{ $client->company_name }}">{{ $client->company_name }}</a>
+                                                            </td>
                                                             <td>{{ $client->mobile }}</td>
                                                             <td>
                                                                 {{ $client->email ?? '-' }}
@@ -153,6 +158,22 @@
     </div>
 
 
+    {{-- Filled from admin/company_client/employees.blade.php when a company name is clicked --}}
+    <div class="modal fade sxd-modal sxd-people" id="companyEmployeesModal" tabindex="-1" aria-labelledby="companyEmployeesTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="companyEmployeesTitle"></h2>
+                        <p>Employee logins and lead entries</p>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="companyEmployeesBody" aria-live="polite"></div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade zoomIn" id="deleteRecordModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -203,6 +224,37 @@
 
         }
         
+        (function () {
+            const modal = document.getElementById('companyEmployeesModal');
+            const body = document.getElementById('companyEmployeesBody');
+            let latest = 0;
+
+            function message(text) {
+                body.innerHTML = '<div class="sxd-empty"><p></p></div>';
+                body.querySelector('p').textContent = text;
+            }
+
+            modal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const request = ++latest; // ignore a slow reply for a company opened earlier
+
+                document.getElementById('companyEmployeesTitle').textContent = button.dataset.company;
+                message('Loading employees...');
+
+                fetch(button.dataset.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+                    .then(function (response) {
+                        if (response.status === 401) throw new Error('Your session has ended. Log in again to see this list.');
+                        if (!response.ok) throw new Error('The employee list could not be loaded. Close this window and try again.');
+                        return response.text();
+                    })
+                    .then(function (html) { if (request === latest) body.innerHTML = html; })
+                    .catch(function (error) {
+                        if (request !== latest) return;
+                        message(error instanceof TypeError ? 'No connection. Check your internet and try again.' : error.message);
+                    });
+            });
+        })();
+
 $(function(){
     const CSRF = '{{ csrf_token() }}';
         $('.toggle-status').on('click', function(){

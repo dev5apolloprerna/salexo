@@ -53,6 +53,9 @@ class CompanyClientLoginController extends Controller
                 ];
 
                 if (Auth::guard('web_employees')->attempt($credentials)) {
+                    // The mobile app already saves this on login.
+                    Employee::where('emp_id', Auth::guard('web_employees')->id())
+                        ->update(['last_login' => now()]);
 
                    $user = Employee::with(['company.state'])
                         ->select([

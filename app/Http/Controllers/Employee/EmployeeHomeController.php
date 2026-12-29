@@ -17,6 +17,7 @@ use App\Models\LeadMaster;
 use App\Models\LeadPipeline;
 use App\Models\Role;
 use App\Support\SubscriptionAlert;
+use App\Support\TaskSummary;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 
@@ -254,6 +255,14 @@ class EmployeeHomeController extends Controller
         */
 
         $subscriptionWarning = SubscriptionAlert::warningFor($emp_id);
+        $taskSummary = TaskSummary::for($emp);
+
+        // Value of the deals counted on the Deal Done card.
+        $dealValue = DealDone::where('iCustomerId', $emp_id)
+            ->where('status', $lead_pipeline_done->pipeline_id)
+            ->where('employee_id', $empUserId)
+            ->where('isDelete', 0)
+            ->sum('amount');
 
         return view('employee.home', compact(
             'emp_id',
@@ -265,7 +274,9 @@ class EmployeeHomeController extends Controller
             'generatedData',
             'convertedData',
             'employeeLeads',
-            'subscriptionWarning'
+            'subscriptionWarning',
+            'taskSummary',
+            'dealValue'
         ));
 
     // } catch (\Exception $e) {
