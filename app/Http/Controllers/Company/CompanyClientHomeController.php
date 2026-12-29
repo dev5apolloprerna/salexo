@@ -14,6 +14,7 @@ use App\Models\DealDone;
 use App\Models\LeadMaster;
 use App\Models\LeadPipeline;
 use App\Models\Role;
+use App\Support\SubscriptionAlert;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -346,6 +347,11 @@ class CompanyClientHomeController extends Controller
             ->toArray();
 
         // -------------------------------
+        // SUBSCRIPTION EXPIRY WARNING
+        // -------------------------------
+        $subscriptionWarning = SubscriptionAlert::warningFor($emp_id);
+
+        // -------------------------------
         // RETURN VIEW
         // -------------------------------
     return view('company_client.home', compact(
@@ -363,7 +369,8 @@ class CompanyClientHomeController extends Controller
         'employeeLeads',
         'filterEmpId',
         'fromDate',
-        'toDate'
+        'toDate',
+        'subscriptionWarning'
     ));
 
 

@@ -16,6 +16,7 @@ use App\Models\LeadHistory;
 use App\Models\LeadMaster;
 use App\Models\LeadPipeline;
 use App\Models\Role;
+use App\Support\SubscriptionAlert;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 
@@ -252,6 +253,8 @@ class EmployeeHomeController extends Controller
         |--------------------------------------------------------------------------
         */
 
+        $subscriptionWarning = SubscriptionAlert::warningFor($emp_id);
+
         return view('employee.home', compact(
             'emp_id',
             'piplines',
@@ -261,7 +264,8 @@ class EmployeeHomeController extends Controller
             'labels',
             'generatedData',
             'convertedData',
-            'employeeLeads'
+            'employeeLeads',
+            'subscriptionWarning'
         ));
 
     // } catch (\Exception $e) {

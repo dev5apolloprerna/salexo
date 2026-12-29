@@ -4,6 +4,8 @@
 
 @section('content')
 
+    <link rel="stylesheet" href="{{ asset('assets/css/home.css') }}">
+
     <!-- ============================================================== -->
     <!-- Start right Content here -->
     <!-- ============================================================== -->
@@ -40,9 +42,28 @@
                             </div>
                             <!--end row-->
 
-                            <div class="row">
-                                
-                               
+                            <div class="row g-3 mb-4 text-white">
+                                <div class="col-md-4">
+                                    <a href="{{ route('reports.subscription.expired') }}">
+                                        <div class="card  text-center p-3 text-white" style="background:#c0504d;">
+                                            <div class="card-title">
+                                                <h5>Expired Subscriptions</h5>
+                                            </div>
+                                            <div class="icon-box">
+                                                <i class="fa-solid fa-building-circle-xmark"></i>
+                                            </div>
+
+                                            <div class="card-foot d-flex justify-content-between">
+                                                <div class="col-lg-6 enter-btn">
+                                                    View
+                                                </div>
+                                                <div class="col-lg-6">
+                                                    {{ $expiredCompaniesCount }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>

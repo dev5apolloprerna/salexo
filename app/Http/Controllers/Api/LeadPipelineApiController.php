@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\LeadMaster;
 use App\Models\LeadPipeline;
+use App\Support\SubscriptionAlert;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -221,6 +222,9 @@ class LeadPipelineApiController extends Controller
                 'dashboard' => [
                     'followups_count'   => $todays_followup->count(),
                     'overdue_count'   => $overdue_followup->count(),
+                    // null when there is nothing to show on the dashboard
+                    'subscription_warning'    => SubscriptionAlert::warningFor($employee->company_id),
+                    'expired_companies_count' => SubscriptionAlert::expiredCountFor($employee->company_id),
                 ],
 
             ]);

@@ -15,6 +15,7 @@
             <div class="container mb-5">
                 
                 @include('common.alert')
+                @include('common.subscription_warning')
 
                 <div class="row mb-3">
                     <!-- <div class="col-md-12"> -->
