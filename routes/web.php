@@ -30,6 +30,7 @@ use App\Http\Controllers\Company\LeadPipelineController;
 use App\Http\Controllers\Company\ServiceController;
 use App\Http\Controllers\Company\LeadMasterController;
 use App\Http\Controllers\Company\ReportController;
+use App\Http\Controllers\Admin\ExpiredSubscriptionController;
 use App\Http\Controllers\Company\RequestsForJoiningListController;
 use App\Http\Controllers\Company\UdfMasterController;
 use App\Http\Controllers\Employee\EmployeeLeadMasterController;
@@ -166,6 +167,7 @@ Route::prefix('admin')->name('company-client.')->middleware('auth')->group(funct
 
 Route::prefix('admin')->name('reports.')->middleware('auth')->group(function () {
     Route::any('subscription', [ReportController::class, 'subscriptionReport'])->name('subscription');
+    Route::get('subscription/expired', [ExpiredSubscriptionController::class, 'index'])->name('subscription.expired');
 });
 
 //Joining Requests 

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Session;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Role;
+use App\Support\SubscriptionAlert;
 
 
 class HomeController extends Controller
@@ -31,7 +32,9 @@ class HomeController extends Controller
      */
     public function index()
     {
-        return view('home');
+        $expiredCompaniesCount = SubscriptionAlert::expiredCompaniesQuery()->count();
+
+        return view('home', compact('expiredCompaniesCount'));
     }
 
     /**

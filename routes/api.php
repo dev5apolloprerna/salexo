@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\WebHookController;
 use App\Http\Controllers\Api\MetaWebhookController;
 use App\Http\Controllers\Api\UDFMasterApiController;
 use App\Http\Controllers\Api\TaskManagementApiController;
+use App\Http\Controllers\Api\SubscriptionApiController;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
@@ -118,6 +119,9 @@ Route::prefix('employee')->group(function () {
         Route::post('/report/lead/cancel/analysis', [ReportController::class, 'emp_lead_cancel_analysis']);
         Route::post('/report/lead/source', [ReportController::class, 'lead_source_report']);
         Route::post('/report/lead/status', [ReportController::class, 'employee_lead_status']);
+
+        // Expired subscriptions (Apollo login only)
+        Route::post('subscription/expired/list', [SubscriptionApiController::class, 'expired_list']);
 
         Route::prefix('task')->group(function () {
             Route::post('list', [TaskManagementApiController::class, 'index']);

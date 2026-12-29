@@ -14,6 +14,8 @@
         <div class="page-content">
             <div class="container mb-5">
 
+                @include('common.subscription_warning')
+
                 <div class="row g-3 mb-4 text-white">
                     <div class="col-md-4">
                         <a href="{{ route('employee.todays_followup') }}">
