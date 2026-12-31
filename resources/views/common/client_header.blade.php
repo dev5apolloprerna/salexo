@@ -6,17 +6,7 @@
 <header id="page-topbar">
     <div class="layout-width">
         <div class="navbar-header">
-            <div class="d-flex">
-
-                <div class="navbar-brand-box horizontal-logo">
-                    <a href="{{ route('home') }}" class="logo logo-dark">
-                        <span class="logo-lg">
-                            <img src="{{ asset('assets/images/logo.png') }}" alt="" height="80">
-                        </span>
-                    </a>
-                </div>
-
-            </div>
+            @include('common.topbar_left')
 
             <div class="d-flex align-items-center">
 
@@ -24,8 +14,7 @@
                     <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
                         data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <span class="d-flex align-items-center">
-                            <img class="rounded-circle header-profile-user"
-                                src="{{ asset('assets/images/users/undraw_profile.webp') }}" alt="Header Avatar">
+                            <span class="sx-user-initials" aria-hidden="true">{{ collect(explode(' ', trim(Auth::guard('web_employees')->user()->emp_name)))->filter()->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->take(2)->implode('') }}</span>
                             <span class="text-start ms-xl-2">
                                 <span class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">
                                     {{ Auth::guard('web_employees')->user()->emp_name }}

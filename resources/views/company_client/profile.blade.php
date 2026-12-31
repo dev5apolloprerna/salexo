@@ -20,7 +20,7 @@
                 @include('common.alert')
 
                 {{-- Page Content --}}
-                <div class="row">
+                <div class="row sx-profile">
                     <div class="col-md-3 border-right">
                          <form action="{{ route('empprofile.update') }}" method="POST" enctype="multipart/form-data">
                                 @csrf

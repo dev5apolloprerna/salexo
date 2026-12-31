@@ -311,7 +311,7 @@ Route::prefix('clients')->middleware(['auth:web_employees'])->group(function () 
 Route::any('/request/for/joining', [RequestForJoiningController::class, 'request_for_joining'])->name('request_for_joining');
 Route::any('/request/for/joining/store', [RequestForJoiningController::class, 'request_for_joining_store'])->name('request_for_joining_store');
 
-Route::get('/thank-you', function () {
+Route::get('/request/for/joining/thank-you', function () {
     return view('request_for_joining.thank_you');
 })->name('thank.you');
 

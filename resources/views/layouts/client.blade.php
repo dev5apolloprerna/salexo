@@ -4,7 +4,7 @@
 {{-- Include Head --}}
 @include('common.superadmin.head')
 
-<body>
+<body class="sx">
 
     <!-- Begin page -->
     <div id="layout-wrapper">

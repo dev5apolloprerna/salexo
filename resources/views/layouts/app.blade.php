@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="en" data-layout="horizontal" data-layout-style="default" data-layout-position="fixed" data-topbar="light"
-    data-sidebar="dark" data-sidebar-size="sm-hover" data-layout-width="fluid">
+<html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="dark" data-sidebar-size="lg" data-sidebar-image="none" data-preloader="disable">
 
 {{-- Include Head --}}
 @include('common.superadmin.head')
 
-<body>
+<body class="sx">
 
     <!-- Begin page -->
     <div id="layout-wrapper">

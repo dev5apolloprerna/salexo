@@ -1,40 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('auth.layouts.desk')
+@section('title', 'Request sent')
 
-<head>
-    <meta charset="UTF-8">
-    <title>Thank You</title>
-    @include('common.favicon')
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f0f2f5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-        }
-
-        .thank-you-card {
-            background: white;
-            border-radius: 12px;
-            padding: 40px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        .thank-you-card h1 {
-            color: #28a745;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="thank-you-card">
-        <h1>🎉 Thank You!</h1>
-        <p>Your company client request has been submitted successfully.</p>
-        <a href="{{ route('home') }}" class="btn btn-primary mt-3">Go to Dashboard</a>
-    </div>
-</body>
-
-</html>
+@section('content')
+    <h1>Request sent</h1>
+    @if (Auth::guard('web')->check())
+        <p class="auth-lead">The company is now in the joining requests list.</p>
+        <a class="auth-submit is-link" href="{{ route('joining_requests.index') }}#requests">See joining requests</a>
+    @else
+        <p class="auth-lead">Thank you. We have your company details and will contact you to set up your account.</p>
+        <a class="auth-submit is-link" href="{{ route('front.index') }}">Back to website</a>
+    @endif
+@endsection

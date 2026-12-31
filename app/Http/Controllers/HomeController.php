@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CompanyClient;
+use App\Models\RequestForJoining;
 use App\Models\User;
 
 use Illuminate\Http\Request;
@@ -34,7 +36,28 @@ class HomeController extends Controller
     {
         $expiredCompaniesCount = SubscriptionAlert::expiredCompaniesQuery()->count();
 
-        return view('home', compact('expiredCompaniesCount'));
+        $expiredCompanies = SubscriptionAlert::expiredCompaniesQuery()->limit(5)->get();
+
+        $companies = CompanyClient::where('isDeleted', 0);
+        $activeCompaniesCount = (clone $companies)->where('iStatus', 1)
+            ->where('subscription_end_date', '>=', today())->count();
+
+        $endingSoon = (clone $companies)->whereBetween('subscription_end_date', [
+            today(), today()->addDays(SubscriptionAlert::WARNING_DAYS)->endOfDay(),
+        ])->orderBy('subscription_end_date');
+        $endingSoonCount = (clone $endingSoon)->count();
+        $endingSoon = $endingSoon->limit(8)->get();
+
+        $joiningRequestsCount = RequestForJoining::where(['iStatus' => 1, 'isDeleted' => 0])->count();
+
+        return view('home', compact(
+            'expiredCompaniesCount',
+            'expiredCompanies',
+            'activeCompaniesCount',
+            'endingSoonCount',
+            'endingSoon',
+            'joiningRequestsCount'
+        ));
     }
 
     /**

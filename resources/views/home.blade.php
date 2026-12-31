@@ -3,92 +3,112 @@
 @section('title', 'Dashboard')
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}?v=6">
 
-    <link rel="stylesheet" href="{{ asset('assets/css/home.css') }}">
+@php
+    $hour = now()->hour;
+    $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+    $cards = [
+        ['Active companies', $activeCompaniesCount, 'fa-building-circle-check', 'is-teal', route('company-client.index')],
+        ['Ending in 30 days', $endingSoonCount, 'fa-hourglass-half', 'is-amber', '#ending-soon'],
+        ['Expired subscriptions', $expiredCompaniesCount, 'fa-calendar-xmark', 'is-red', route('reports.subscription.expired')],
+        ['Joining requests', $joiningRequestsCount, 'fa-user-plus', 'is-blue', route('joining_requests.index')],
+    ];
+@endphp
 
-    <!-- ============================================================== -->
-    <!-- Start right Content here -->
-    <!-- ============================================================== -->
-    <div class="main-content">
+<div class="main-content">
+    <div class="page-content">
+        <div class="container-fluid sxd">
+            @include('common.alert')
 
-        {{--  <div class="auth-one-bg-position auth-one-bg" id="auth-particles" style="height: 600px">
-            <div class="bg-overlay"></div>
-
-            <div class="shape">
-                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink"
-                    viewBox="0 0 1440 120">
-                    <path d="M 0,36 C 144,53.6 432,123.2 720,124 C 1008,124.8 1296,56.8 1440,40L1440 140L0 140z"></path>
+            <section class="sxd-hero">
+                <svg class="sxd-hero-art" viewBox="0 0 700 260" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 260 C120 245 150 150 260 160 S400 190 470 105 S610 60 700 15 V260 H0Z" fill="#5fa0e8" opacity=".13"/>
+                    <path d="M0 260 C120 245 150 150 260 160 S400 190 470 105 S610 60 700 15" fill="none" stroke="#8fc2f5" stroke-width="2.5" vector-effect="non-scaling-stroke" opacity=".55"/>
                 </svg>
-            </div>
-        </div>  --}}
+                <div class="sxd-hero-top">
+                    <div>
+                        <h1>{{ $greeting }}, {{ auth()->user()->first_name }}</h1>
+                        <p>{{ now()->format('l, j F Y') }}</p>
+                    </div>
+                    <a href="{{ route('company-client.create') }}" class="btn sxd-btn-hero"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add company</a>
+                </div>
+                <div class="sxd-today">
+                    @foreach ($cards as [$label, $count, $icon, $tone, $url])
+                        <a class="sxd-today-item" href="{{ $url }}">
+                            <span class="sxd-today-icon {{ $tone }}"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span>
+                            <span>
+                                <span class="sxd-today-count">{{ $count }}</span>
+                                <span class="sxd-today-label">{{ $label }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
 
-        <div class="page-content">
-            <div class="container-fluid">
-
-                <div class="row">
-                    <div class="col">
-
-                        <div class="h-100">
-                            <div class="row mb-3 pb-1">
-                                <div class="col-12">
-                                    <div class="d-flex align-items-lg-center flex-lg-row flex-column">
-                                        <div class="flex-grow-1">
-                                            {{--  <h4 class="fs-16 mb-1">Admin Login</h4>  --}}
-                                        </div>
-
-                                    </div><!-- end card header -->
-                                </div>
-                                <!--end col-->
-                            </div>
-                            <!--end row-->
-
-                            <div class="row g-3 mb-4 text-white">
-                                <div class="col-md-4">
-                                    <a href="{{ route('reports.subscription.expired') }}">
-                                        <div class="card  text-center p-3 text-white" style="background:#c0504d;">
-                                            <div class="card-title">
-                                                <h5>Expired Subscriptions</h5>
-                                            </div>
-                                            <div class="icon-box">
-                                                <i class="fa-solid fa-building-circle-xmark"></i>
-                                            </div>
-
-                                            <div class="card-foot d-flex justify-content-between">
-                                                <div class="col-lg-6 enter-btn">
-                                                    View
-                                                </div>
-                                                <div class="col-lg-6">
-                                                    {{ $expiredCompaniesCount }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                            </div>
+            <div class="row">
+                <div class="col-xl-8">
+                    <section class="sxd-panel card" id="ending-soon">
+                        <div class="sxd-panel-head">
+                            <h2>Subscriptions ending in 30 days</h2>
+                            <a href="{{ route('company-client.index') }}">All companies</a>
                         </div>
-                    </div>
-
+                        @if ($endingSoon->isEmpty())
+                            <p class="sxd-muted">No subscription ends in the next 30 days.</p>
+                        @else
+                            <div class="table-responsive">
+                                <table class="table datatable">
+                                    <thead>
+                                        <tr>
+                                            <th>Company</th>
+                                            <th>Contact person</th>
+                                            <th>Mobile</th>
+                                            <th>End date</th>
+                                            <th>Time left</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($endingSoon as $company)
+                                            @php $days = (int) today()->diffInDays(\Carbon\Carbon::parse($company->subscription_end_date)->startOfDay(), false); @endphp
+                                            <tr>
+                                                <td>{{ $company->company_name }}</td>
+                                                <td>{{ $company->contact_person_name }}</td>
+                                                <td>{{ $company->mobile }}</td>
+                                                <td>{{ date('d-m-Y', strtotime($company->subscription_end_date)) }}</td>
+                                                <td>
+                                                    <span class="sx-stage" style="--stage: {{ $days <= 7 ? '#c4445a' : '#e0a100' }}">{{ $days === 0 ? 'Ends today' : $days . ' ' . Str::plural('day', $days) }}</span>
+                                                </td>
+                                                <td>
+                                                    <a href="{{ route('company-client.edit', $company->company_id) }}" title="Edit"><i class="fa fa-edit"></i></a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </section>
                 </div>
-
+                <div class="col-xl-4">
+                    <section class="sxd-panel">
+                        <div class="sxd-panel-head">
+                            <h2>Recently expired</h2>
+                            <a href="{{ route('reports.subscription.expired') }}">View all</a>
+                        </div>
+                        @forelse ($expiredCompanies as $company)
+                            @php $ago = \App\Support\SubscriptionAlert::daysSinceExpiry($company->subscription_end_date); @endphp
+                            <a class="sx-list-row" href="{{ route('company-client.edit', $company->company_id) }}">
+                                <span>{{ $company->company_name }}</span>
+                                <span class="sxd-late">{{ $ago }} {{ Str::plural('day', $ago) }} ago</span>
+                            </a>
+                        @empty
+                            <p class="sxd-muted">No expired subscriptions.</p>
+                        @endforelse
+                    </section>
+                </div>
             </div>
-            <!-- container-fluid -->
         </div>
-        <!-- End Page-content -->
-
-        <footer class="footer">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-sm-6">
-                        <script>
-                            document.write(new Date().getFullYear())
-                        </script> © {{ env('APP_NAME') }}
-                    </div>
-
-                </div>
-            </div>
-        </footer>
     </div>
-    <!-- end main content-->
-
-
+</div>
 @endsection

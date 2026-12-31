@@ -46,6 +46,9 @@
 
 
 
+    <!-- Salexo design: menu, tables, buttons -->
+    <link href="{{ asset('assets/css/salexo-ui.css') }}?v=3" rel="stylesheet" type="text/css" />
+
 </head>
 
 
