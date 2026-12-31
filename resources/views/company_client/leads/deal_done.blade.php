@@ -193,9 +193,9 @@
                                                                                 <!--<td>{{ $lead->email ?? '-' }}</td>-->
                                                                                 <!--<td>{{ $lead->mobile ?? '-' }}</td>-->
                                                                                 <td>
-                                                                                    {{ $lead->customer_name }} <br>
-                                                                                    {{ $lead->email }} <br>
-                                                                                    {{ $lead->mobile }}
+                                                                                    {{ $lead->customer_name }}
+                                                                                    <span class="sx-sub-line">{{ $lead->email }}</span>
+                                                                                    <span class="sx-sub-line">{{ $lead->mobile }}</span>
                                                                                 </td>
                                                                                 <!--<td>-->
                                                                                 <!--    {{ $lead->leadSource->lead_source_name ?? '' }}-->

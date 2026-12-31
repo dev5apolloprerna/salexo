@@ -1,141 +1,62 @@
-@extends('layouts.front')
-@section('title', 'Home')
+@extends('auth.layouts.desk')
+@section('title', 'Sign in')
+
 @section('content')
+    <h1>Sign in</h1>
+    <p class="auth-lead">For companies and their employees. Use your registered mobile number.</p>
 
-    <body class="login-page">
-        <div class="container auth-wrap">
-            <div class="row g-0 gap-3">
-                <!-- Left: Carousel -->
-                <div class="col-lg-5  align-content-center" style="height: 550px;border-radius: 50px;overflow: hidden;">
-                    <div id="loginCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel"
-                        data-bs-interval="3500">
-                        <div class="carousel-inner">
-                            <div class="carousel-item active">
-                                <img src="{{ asset('assets/front/images/bar-chart.png') }}" alt="Salexo CRM — Dashboard"
-                                    style="height: 350px; object-fit: cover;">
-                            </div>
-                            <div class="carousel-item">
-                                <img src="{{ asset('assets/front/images/salexo-about.png') }}"
-                                    alt="Salexo CRM — Sales Pipeline" style="height: 350px; object-fit: cover;">
-                            </div>
-                            <div class="carousel-item">
-                                <img src="{{ asset('assets/front/images/app.jpg') }}" alt="Salexo CRM — Reports"
-                                    style="height: 350px; object-fit: cover;">
-                            </div>
-                        </div>
-                        <!-- Optional controls (hide if you prefer super clean) -->
-                        <button class="carousel-control-prev" type="button" data-bs-target="#loginCarousel"
-                            data-bs-slide="prev" aria-label="Previous slide">
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#loginCarousel"
-                            data-bs-slide="next" aria-label="Next slide">
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        </button>
-                    </div>
-                </div>
+    @include('auth.includes.messages')
 
-                <!-- Right: Login form -->
-                <div class="col-lg-6 auth-right">
-                    <div class="login-card">
-                        <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
-                            <img src="{{ asset('assets/front/images/logo (1).png') }}" alt="Salexo"
-                                class="brand-mark text-center">
-                        </div>
-                        <h1>Login</h1>
-                        <div class="login-sub">Welcome back! Sign in to continue.</div>
+    <form id="loginForm" method="POST" action="{{ route('userLogin') }}">
+        @csrf
 
-                        @include('common.alert')
+        <div class="auth-field">
+            <label for="mobile">Mobile number</label>
+            <input type="tel" id="mobile" name="mobile" value="{{ old('mobile') }}" inputmode="numeric" pattern="[0-9]{10}"
+                title="10 digit mobile number" minlength="10" maxlength="10"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '');" placeholder="10 digit number" required
+                autocomplete="username" @error('mobile') aria-invalid="true" @enderror autofocus>
+        </div>
 
-                        <form id="loginForm" method="POST" action="{{ route('userLogin') }}">
-                            @csrf
-
-                            <div class="mb-3">
-                                <label class="form-label" for="mobile">Mobile Number</label>
-                                <input type="text" id="mobile" name="mobile" class="form-control" maxlength="10"
-                                    minlength="10"
-                                    oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/(\..*?)\..*/g, '$1');"
-                                    placeholder="Enter mobile number" required autocomplete="off" />
-
-                            </div>
-
-                            <div class="mb-2">
-                                <label class="form-label" for="password">Password</label>
-                                <div class="input-group">
-                                    <input type="password" id="password" name="password" class="form-control"
-                                        placeholder="Enter password" minlength="6" required autocomplete="off" />
-                                    <button type="button" class="btn btn-outline-secondary" id="togglePwd" tabindex="-1"
-                                        aria-label="Show/Hide password">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-                                </div>
-
-                            </div>
-                             {{-- CAPTCHA --}}
-                            <div class="mb-3">
-                                <label class="form-label">Captcha</label>
-
-                                <div class="d-flex align-items-center gap-2 mb-2">
-                                    <span id="captcha-img">{!! captcha_img() !!}</span>
-
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-secondary"
-                                            id="reload-captcha">
-                                        ↻
-                                    </button>
-                                </div>
-
-                                <input type="text" maxlength="4" minlength="4"
-                                       name="captcha"
-                                       class="form-control @error('captcha') is-invalid @enderror"
-                                       placeholder="Enter captcha"
-                                       required>
-
-                                @error('captcha')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="d-grid mt-3">
-                                <button type="submit" class="btn btn-primary btn-lg w-50 w-lg-25">Sign In</button>
-                            </div>
-
-                            <span class="rule"></span>
-
-                        </form>
-                    </div>
-                </div>
+        <div class="auth-field">
+            <div class="auth-label-row">
+                <label for="password">Password</label>
+                <a href="{{ route('password_forgot') }}">Forgot password?</a>
+            </div>
+            <div class="auth-password">
+                <input type="password" id="password" name="password" minlength="6" placeholder="Enter password" required
+                    autocomplete="current-password" @error('password') aria-invalid="true" @enderror>
+                <button type="button" data-show-password="password" aria-label="Show password">Show</button>
             </div>
         </div>
-    </body>
 
+        <div class="auth-field">
+            <label for="captcha">Type the characters you see</label>
+            <div class="auth-captcha">
+                <span id="captcha-img">{!! captcha_img() !!}</span>
+                <button type="button" id="reload-captcha" aria-label="Show different characters" title="Show different characters">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6" /></svg>
+                </button>
+                <input type="text" id="captcha" name="captcha" minlength="4" maxlength="4" required autocomplete="off"
+                    @error('captcha') aria-invalid="true" @enderror>
+            </div>
+        </div>
+
+        <button type="submit" class="auth-submit">Sign in</button>
+    </form>
 @endsection
 
 @section('scripts')
     <script>
-        (function() {
-            const form = document.getElementById('loginForm');
-            const success = document.getElementById('loginSuccess');
-            const togglePwd = document.getElementById('togglePwd');
-            const pwd = document.getElementById('password');
-
-            // Toggle password visibility
-            togglePwd.addEventListener('click', () => {
-                const isPW = pwd.getAttribute('type') === 'password';
-                pwd.setAttribute('type', isPW ? 'text' : 'password');
-                togglePwd.querySelector('i').className = isPW ? 'bi bi-eye-slash' : 'bi bi-eye';
-            });
-
-        })();
-    </script>
-    <script>
-document.getElementById('reload-captcha').addEventListener('click', function () {
-    fetch('{{ route("reload.captcha") }}')
-        .then(res => res.json())
-        .then(data => {
-            document.getElementById('captcha-img').innerHTML = data.captcha;
+        document.getElementById('reload-captcha').addEventListener('click', function () {
+            fetch('{{ route('reload.captcha') }}')
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    document.getElementById('captcha-img').innerHTML = data.captcha;
+                    document.getElementById('captcha').value = '';
+                    document.getElementById('captcha').focus();
+                });
         });
-});
-</script>
-
+    </script>
 @endsection

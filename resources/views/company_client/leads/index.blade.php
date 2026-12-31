@@ -194,9 +194,9 @@
                                                                             <!--</td>-->
                                                                             <!--<td>{{ $lead->mobile ?? '-' }}-->
                                                                             <td>
-                                                                                {{ $lead->customer_name }} <br>
-                                                                                {{ $lead->email }} <br>
-                                                                                {{ $lead->mobile }}
+                                                                                {{ $lead->customer_name }}
+                                                                                <span class="sx-sub-line">{{ $lead->email }}</span>
+                                                                                <span class="sx-sub-line">{{ $lead->mobile }}</span>
                                                                             </td>
 
                                                                             <td>
@@ -206,7 +206,7 @@
                                                                                 {{ $lead->service_name ? $lead->service_name : $lead->product_service_other }}
                                                                                 <!--{{ optional($lead->service)->service_name ?? ($lead->product_service_other ?? '-') }}-->
                                                                             </td>
-                                                                            <td>{{ $lead->pipeline_name ?? '-' }}</td>
+                                                                            <td>@include('common.stage_pill', ['name' => $lead->pipeline_name])</td>
                                                                                <td>{{ $lead->added_by_name ?? '-' }}</td>
                                                                                 <td>{{ $lead->assigned_to_name ?? '-' }}</td>
                                                                                 <td>{{ $lead->next_followup_date ? date('d-m-Y h:i A', strtotime($lead->next_followup_date)) : '-' }}</td>                           

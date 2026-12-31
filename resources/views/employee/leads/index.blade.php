@@ -124,9 +124,9 @@
                                                                                         <td>{{ $lead->company_name ?? '-' }}
                                                                                         </td>
                                                                                         <td>
-                                                                                            {{ $lead->customer_name }} <br>
-                                                                                            {{ $lead->email }} <br>
-                                                                                            {{ $lead->mobile }}
+                                                                                            {{ $lead->customer_name }}
+                                                                                            <span class="sx-sub-line">{{ $lead->email }}</span>
+                                                                                            <span class="sx-sub-line">{{ $lead->mobile }}</span>
                                                                                         </td>
                                                                                         <!--<td>{{ $lead->customer_name ?? '-' }}-->
                                                                                         <!--</td>-->
@@ -135,7 +135,7 @@
                                                                                         <td>{{ $lead->leadSource->lead_source_name ?? '' }}
                                                                                         </td>
                                                                                         <td>{{ $lead->service_name ?? '' }}</td>
-                                                                                        <td>{{ $lead->pipeline_name ?? '-' }}
+                                                                                        <td>@include('common.stage_pill', ['name' => $lead->pipeline_name])
                                                                                         </td>
                                                                                          <td>{{ $lead->added_by_name ?? '-' }}</td>
                                                                                         <td>{{ $lead->assigned_to_name ?? '-' }}</td>

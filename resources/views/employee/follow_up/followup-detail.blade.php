@@ -274,7 +274,7 @@
                                                 <tr class="text-center">
                                                     <td>{{ $lead_history->firstItem() + $index }}</td>
                                                     <td>{{ date('d-m-Y H:i:s', strtotime($lead->created_at)) }}</td>
-                                                    <td>{{ $lead->pipeline_name ?? '-' }}</td>
+                                                    <td>@include('common.stage_pill', ['name' => $lead->pipeline_name])</td>
                                                     <td>{{ $lead->Comments ?? '-' }}</td>
                                                     <td>{{ $lead->reason ?? '-' }}</td>
                                                     <td>{{ $lead->amount == '0' ? '-' : $lead->amount }}</td>

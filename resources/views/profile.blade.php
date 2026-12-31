@@ -16,7 +16,7 @@
                 @include('common.alert')
 
                 {{-- Page Content --}}
-                <div class="row">
+                <div class="row sx-profile">
                     <div class="col-md-3 border-right">
                         <div class="d-flex flex-column align-items-center text-center p-3 py-5">
                             <img class="rounded-circle mt-5" width="150px"

@@ -50,6 +50,7 @@ class RequestForJoiningController extends Controller
         ], [
             'email.required' => 'Email is required.',
             'email.unique' => 'This email already exists.',
+            'GST.regex' => 'Enter a valid 15 character GST number.',
         ]);
 
         try {

@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\LeadPipeline;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 /**
@@ -77,6 +79,24 @@ class PipelineStages
         }
 
         return $stages;
+    }
+
+    /** Colour of one stage of the signed-in company, the same as on its dashboard card. */
+    public static function colorOf(?string $name): string
+    {
+        static $colors = [];
+
+        $companyId = Auth::guard('web_employees')->user()->company_id ?? 0;
+        if (!isset($colors[$companyId])) {
+            $colors[$companyId] = [];
+            $next = 0;
+            foreach (LeadPipeline::where('company_id', $companyId)->orderBy('pipeline_id')->pluck('pipeline_name') as $stage) {
+                $slug = Str::slug($stage);
+                $colors[$companyId][$slug] ??= (self::RESULT_COLORS[$slug] ?? self::COLORS[$next++ % count(self::COLORS)])[0];
+            }
+        }
+
+        return $colors[$companyId][Str::slug((string) $name)] ?? '#566a86';
     }
 
     /** Keeps an icon chosen in Lead Pipeline, otherwise picks one from the stage name. */

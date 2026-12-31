@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Student Plan List')
+@section('title', 'Plan List')
 @section('content')
 
     <?php $profileId = Request::segment(3); ?>
