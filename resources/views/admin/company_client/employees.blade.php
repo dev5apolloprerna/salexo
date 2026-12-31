@@ -1,4 +1,4 @@
-{{-- Popup body. Needs: $company, $employees, $otherLeads, $otherLastLeadAt, $totalLeads, $lastLeadAt --}}
+{{-- Popup body. Needs: $company, $employees, $otherLeads, $otherLastLeadAt, $otherLastLeadUpdateAt, $totalLeads, $lastLeadAt --}}
 @php
     $date = fn ($value) => \Carbon\Carbon::parse($value);
 @endphp
@@ -25,6 +25,7 @@
                 <th>Employee</th>
                 <th>Last login</th>
                 <th>Last lead entry</th>
+                <th>Lead last updated</th>
                 <th class="is-num">Lead count</th>
             </tr>
         </thead>
@@ -42,7 +43,7 @@
                             </div>
                         </div>
                     </td>
-                    @foreach ([['Last login', $employee->last_login, 'No login recorded'], ['Last lead entry', $employee->last_lead_at, 'No leads yet']] as [$label, $value, $none])
+                    @foreach ([['Last login', $employee->last_login, 'No login recorded'], ['Last lead entry', $employee->last_lead_at, 'No leads yet'], ['Lead last updated', $employee->last_lead_update_at, 'No updates yet']] as [$label, $value, $none])
                         <td class="is-date" data-label="{{ $label }}">
                             @if ($value)
                                 {{ $date($value)->format('d-m-Y h:i A') }}
@@ -55,7 +56,7 @@
                     <td class="is-num"><strong>{{ number_format($employee->lead_count) }}</strong></td>
                 </tr>
             @empty
-                <tr><td colspan="4" class="sxd-empty-cell">This company has no employees yet.</td></tr>
+                <tr><td colspan="5" class="sxd-empty-cell">This company has no employees yet.</td></tr>
             @endforelse
 
             @if ($otherLeads > 0)
@@ -65,13 +66,14 @@
                         <div class="sxd-muted">From integrations or deleted employees</div>
                     </td>
                     <td class="is-date" data-label="Last lead entry">{{ $otherLastLeadAt ? $date($otherLastLeadAt)->format('d-m-Y h:i A') : '-' }}</td>
+                    <td class="is-date" data-label="Lead last updated">{{ $otherLastLeadUpdateAt ? $date($otherLastLeadUpdateAt)->format('d-m-Y h:i A') : '-' }}</td>
                     <td class="is-num"><strong>{{ number_format($otherLeads) }}</strong></td>
                 </tr>
             @endif
         </tbody>
         <tfoot>
             <tr>
-                <th colspan="3">Total lead count</th>
+                <th colspan="4">Total lead count</th>
                 <td class="is-num">{{ number_format($totalLeads) }}</td>
             </tr>
         </tfoot>
